@@ -45,10 +45,19 @@ class SqlitePedidoRepository(PedidoRepositoryPort):
             return Pedido(id_pedido=row[0], items=row[1], total=row[2], estado=row[3])
         return None
 
+    def find_all(self) -> List[Pedido]:
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, items, total, estado FROM pedidos")
+        rows = cursor.fetchall()
+        conn.close()
+        return [Pedido(id_pedido=row[0], items=row[1], total=row[2], estado=row[3]) for row in rows]
+
     def update(self, pedido: Pedido) -> Optional[Pedido]:
         conn = self._get_connection()
         cursor = conn.cursor()
-        cursor.execute("UPDATE pedidos SET estado = ? WHERE id = ?", (pedido.estado, pedido.id_pedido))
+        cursor.execute("UPDATE pedidos SET items = ?, total = ?, estado = ? WHERE id = ?", 
+                       (pedido.items, pedido.total, pedido.estado, pedido.id_pedido))
         conn.commit()
         conn.close()
         return pedido
@@ -57,7 +66,7 @@ class SqlitePedidoRepository(PedidoRepositoryPort):
         conn = self._get_connection()
         cursor = conn.cursor()
         cursor.execute("DELETE FROM pedidos WHERE id = ?", (id_pedido,))
-        changes = conn.total_changes
+        deleted = cursor.rowcount > 0
         conn.commit()
         conn.close()
-        return changes > 0
+        return deleted

@@ -12,6 +12,10 @@ class PedidoRepositoryPort(ABC):
         pass
 
     @abstractmethod
+    def find_all(self) -> List[Pedido]:
+        pass
+
+    @abstractmethod
     def update(self, pedido: Pedido) -> Optional[Pedido]:
         pass
 

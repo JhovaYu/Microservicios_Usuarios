@@ -63,7 +63,7 @@ class SqliteUsuarioRepository(UsuarioRepositoryPort):
         conn = self._get_connection()
         cursor = conn.cursor()
         cursor.execute("DELETE FROM usuarios WHERE id = ?", (id_usuario,))
-        changes = conn.total_changes
+        deleted = cursor.rowcount > 0
         conn.commit()
         conn.close()
-        return changes > 0
+        return deleted

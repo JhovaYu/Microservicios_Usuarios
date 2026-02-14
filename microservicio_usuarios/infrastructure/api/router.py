@@ -36,6 +36,17 @@ def create_usuario(usuario_dto: UsuarioCreateDTO, service: UsuarioService = Depe
             raise HTTPException(status_code=400, detail="El email ya está registrado. Intenta con otro.")
         raise HTTPException(status_code=400, detail=str(e))
 
+@router.get("/", response_model=List[UsuarioResponseDTO])
+def list_usuarios(service: UsuarioService = Depends(get_service)):
+    usuarios = service.listar_usuarios()
+    return [
+        UsuarioResponseDTO(
+            id_usuario=u.id_usuario,
+            nombre=u.nombre,
+            email=u.email
+        ) for u in usuarios
+    ]
+
 @router.get("/{id_usuario}", response_model=UsuarioResponseDTO)
 def get_usuario(id_usuario: int, service: UsuarioService = Depends(get_service)):
     usuario = service.obtener_usuario(id_usuario)
